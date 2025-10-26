@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Sprout</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .top-nav {
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .plus-btn {
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s;
+            text-decoration: none;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: brightness(0) invert(1);
+        }
+
+        .plus-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .logo {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .hamburger {
+            width: 30px;
+            height: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 100%;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .hamburger:hover span {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 300px;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: -2px 0 10px rgba(0,0,0,0.3);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            padding: 80px 0 20px 0;
+        }
+
+        .menu-overlay.active {
+            right: 0;
+        }
+
+        .menu-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 999;
+        }
+
+        .menu-backdrop.active {
+            display: block;
+        }
+
+        .tab {
+            padding: 18px 30px;
+            color: white;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            font-size: 16px;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid white;
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+            font-weight: bold;
+        }
+
+        .content {
+            flex: 1;
+            padding: 40px;
+            background: #f5f5f5;
+            overflow-y: auto;
+        }
+
+        .content h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .content p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .settings-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .setting-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .setting-description {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .logout-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .logout-btn {
+            color: #dc3545;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            background: none;
+            border: none;
+            padding: 10px;
+        }
+
+        .logout-btn:hover {
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <a href="mposttab.html" class="plus-btn">➕</a>
+        <div class="logo">Neighborhood Sprout</div>
+        <div class="hamburger" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <div class="menu-backdrop" id="menuBackdrop" onclick="toggleMenu()"></div>
+    <div class="menu-overlay" id="menuOverlay">
+        <a href="profiletab.html" class="tab">👤 Profile</a>
+        <a href="hometab.html" class="tab">🏠 Home</a>
+        <a href="communitytab.html" class="tab">👥 Community</a>
+        <a href="games.html" class="tab">🎮 Games</a>
+        <a href="settings.html" class="tab active">⚙️ Settings</a>
+    </div>
+
+    <div class="content">
+        <h1>⚙️ Settings</h1>
+        <p>Manage your Sprout preferences</p>
+
+        <div class="settings-section">
+            <h2>Account</h2>
+            <div class="setting-item">
+                <div class="setting-label">Profile Information</div>
+                <div class="setting-description">Edit your profile from the Profile page</div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>Privacy</h2>
+            <div class="setting-item">
+                <div class="setting-label">Data Storage</div>
+                <div class="setting-description">All data is stored locally in your browser</div>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>About</h2>
+            <div class="setting-item">
+                <div class="setting-label">Version</div>
+                <div class="setting-description">Sprout v1.0</div>
+            </div>
+        </div>
+
+        <div class="logout-section">
+            <button class="logout-btn" onclick="logout()">Log out</button>
+        </div>
+    </div>
+
+    <script>
+        // Hamburger menu toggle
+        function toggleMenu() {
+            const menuOverlay = document.getElementById('menuOverlay');
+            const menuBackdrop = document.getElementById('menuBackdrop');
+            menuOverlay.classList.toggle('active');
+            menuBackdrop.classList.toggle('active');
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to log out?')) {
+                // Clear only user session data, keep accounts and posts
+                // Remove current user session if you add that feature later
+                // For now, just clear posts and profile data if needed
+                
+                // Redirect to login page
+                alert('You have been logged out successfully!');
+                window.location.href = 'htmllogintab.html';
+            }
+        }
+    </script>
+</body>
+</html>

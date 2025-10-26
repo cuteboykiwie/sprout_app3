@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games - Sprout</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .top-nav {
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .plus-btn {
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s;
+            text-decoration: none;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: brightness(0) invert(1);
+        }
+
+        .plus-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .logo {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .hamburger {
+            width: 30px;
+            height: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 100%;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .hamburger:hover span {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 300px;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: -2px 0 10px rgba(0,0,0,0.3);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            padding: 80px 0 20px 0;
+        }
+
+        .menu-overlay.active {
+            right: 0;
+        }
+
+        .menu-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 999;
+        }
+
+        .menu-backdrop.active {
+            display: block;
+        }
+
+        .tab {
+            padding: 18px 30px;
+            color: white;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            font-size: 16px;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid white;
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+            font-weight: bold;
+        }
+
+        .content {
+            flex: 1;
+            padding: 40px;
+            background: #f5f5f5;
+            overflow-y: auto;
+        }
+
+        .content h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .content p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .post-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .post-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .post-info {
+            padding: 15px;
+        }
+
+        .post-time {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .post-caption {
+            color: #333;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .post-location {
+            color: #667eea;
+            font-size: 13px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .no-posts {
+            text-align: center;
+            color: #999;
+            margin-top: 50px;
+            font-size: 18px;
+        }
+
+        .post-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .post-modal.active {
+            display: flex;
+        }
+
+        .post-modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 30px;
+            color: #666;
+            cursor: pointer;
+            z-index: 10;
+            background: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #f0f0f0;
+        }
+
+        .modal-image {
+            width: 100%;
+            max-height: 60vh;
+            object-fit: contain;
+            display: block;
+        }
+
+        .modal-info {
+            padding: 20px;
+        }
+
+        .modal-caption {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .modal-location {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+        .modal-time {
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <a href="mposttab.html" class="plus-btn">➕</a>
+        <div class="logo">Neighborhood Sprout</div>
+        <div class="hamburger" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <div class="menu-backdrop" id="menuBackdrop" onclick="toggleMenu()"></div>
+    <div class="menu-overlay" id="menuOverlay">
+        <a href="profiletab.html" class="tab">👤 Profile</a>
+        <a href="hometab.html" class="tab">🏠 Home</a>
+        <a href="communitytab.html" class="tab">👥 Community</a>
+        <a href="games.html" class="tab active">🎮 Games</a>
+        <a href="settings.html" class="tab">⚙️ Settings</a>
+    </div>
+
+    <div class="content">
+        <h1>Games</h1>
+        <p>Share your gaming moments!</p>
+        <div id="postsContainer" class="posts-grid">
+            <!-- Posts will be loaded here -->
+        </div>
+
+        <!-- Modal for maximized post view -->
+        <div class="post-modal" id="postModal">
+            <div class="post-modal-content">
+                <span class="modal-close" onclick="closePostModal()">&times;</span>
+                <img id="modalImage" class="modal-image" alt="Post">
+                <div class="modal-info">
+                    <div id="modalCaption" class="modal-caption"></div>
+                    <div id="modalLocation" class="modal-location"></div>
+                    <div id="modalTime" class="modal-time"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hamburger menu toggle
+        function toggleMenu() {
+            const menuOverlay = document.getElementById('menuOverlay');
+            const menuBackdrop = document.getElementById('menuBackdrop');
+            menuOverlay.classList.toggle('active');
+            menuBackdrop.classList.toggle('active');
+        }
+
+        // Current post being viewed
+        let currentPostId = null;
+
+        // Load and display news posts
+        function loadPosts() {
+            const posts = JSON.parse(localStorage.getItem('newsPosts')) || [];
+            const container = document.getElementById('postsContainer');
+            
+            if (posts.length === 0) {
+                container.innerHTML = '<div class="no-posts">No game posts yet. Be the first to share!</div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            posts.forEach(post => {
+                const postCard = document.createElement('div');
+                postCard.className = 'post-card';
+                postCard.onclick = () => openPostModal(post.id);
+                postCard.style.cursor = 'pointer';
+                
+                const date = new Date(post.timestamp);
+                const timeAgo = getTimeAgo(date);
+                
+                const captionHTML = post.caption ? `<div class="post-caption">${post.caption}</div>` : '';
+                const locationHTML = post.location ? `<div class="post-location">📍 ${post.location}</div>` : '';
+                
+                postCard.innerHTML = `
+                    <img src="${post.image}" alt="Post" class="post-image">
+                    <div class="post-info">
+                        ${captionHTML}
+                        ${locationHTML}
+                        <div class="post-time">${timeAgo}</div>
+                    </div>
+                `;
+                
+                container.appendChild(postCard);
+            });
+        }
+
+        // Open post modal
+        function openPostModal(postId) {
+            const posts = JSON.parse(localStorage.getItem('newsPosts')) || [];
+            const post = posts.find(p => p.id === postId);
+            
+            if (!post) return;
+            
+            currentPostId = postId;
+            document.getElementById('modalImage').src = post.image;
+            document.getElementById('modalCaption').textContent = post.caption || 'No caption';
+            
+            const locationElement = document.getElementById('modalLocation');
+            if (post.location) {
+                locationElement.innerHTML = '📍 ' + post.location;
+                locationElement.style.display = 'flex';
+            } else {
+                locationElement.style.display = 'none';
+            }
+            
+            const date = new Date(post.timestamp);
+            document.getElementById('modalTime').textContent = getTimeAgo(date);
+            
+            document.getElementById('postModal').classList.add('active');
+        }
+
+        // Close post modal
+        function closePostModal() {
+            document.getElementById('postModal').classList.remove('active');
+            currentPostId = null;
+        }
+        
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            if (seconds < 60) return 'Just now';
+            if (seconds < 3600) return Math.floor(seconds / 60) + ' minutes ago';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + ' hours ago';
+            return Math.floor(seconds / 86400) + ' days ago';
+        }
+        
+        // Load posts when page loads
+        window.addEventListener('DOMContentLoaded', loadPosts);
+    </script>
+</body>
+</html>
